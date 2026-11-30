@@ -1,30 +1,22 @@
-"""Titik masuk aplikasi Data Kosan (tahap progres: tampil di terminal, belum ada GUI)."""
+"""Titik masuk GUI aplikasi Data Kosan."""
 
 import os
+import tkinter as tk
 
 from kosan.services import KosService
 from kosan.storage import PenyimpananCSV
-
-
-def cetak(judul, data):
-    """Cetak judul, lalu daftar kamar sebagai tabel teks sederhana."""
-    print("\n== " + judul + " ==")
-    for k in data:
-        print(f"{k.nomor:<6}{k.tipe:<10}{k.harga:>10}  {k.penghuni:<16}{k.status}")
+from kosan.ui import AplikasiKosan
 
 
 def main():
-    """Muat data dari CSV, lalu tunjukkan semua fitur yang sudah jadi."""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "kamar.csv")
-    service = KosService(PenyimpananCSV(path).muat())
+    """Muat data dari CSV, lalu buka jendela aplikasi."""
+    folder = os.path.dirname(os.path.abspath(__file__))
+    penyimpanan = PenyimpananCSV(os.path.join(folder, "data", "kamar.csv"))
+    service = KosService(penyimpanan.muat())
 
-    cetak("Semua kamar", service.daftar)
-    cetak("Cari 'siti'", service.cari("siti"))
-    cetak("Urut harga (turun)", service.urutkan("harga", turun=True))
-    cetak("Filter AC, harga maks 950000", service.filter_kamar(tipe="AC", harga_maks=950000))
-
-    terisi = service.filter_kamar(status="Terisi")
-    print("\nPendapatan per bulan: Rp", service.total_harga(*terisi))
+    root = tk.Tk()
+    AplikasiKosan(root, service, penyimpanan)
+    root.mainloop()
 
 
 if __name__ == "__main__":
